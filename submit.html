@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Submission - Tehsil RAWALPINDI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal:#0f766e;
+    --teal-dark:#0b544e;
+    --teal-light:#e6f4f2;
+    --ink:#1f2937;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --bg:#f6f7f8;
+    --danger:#dc2626;
+    --ok:#16a34a;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:32px 16px 80px;
+  }
+  .card{
+    background:#fff;
+    width:100%;
+    max-width:560px;
+    border-radius:14px;
+    box-shadow:0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.05);
+    overflow:hidden;
+    height:fit-content;
+  }
+  .header{
+    background:var(--teal);
+    padding:28px 32px;
+    border-top:8px solid var(--teal-dark);
+  }
+  .header h1{
+    margin:0;
+    color:#fff;
+    font-size:22px;
+    font-weight:700;
+  }
+  .header p{
+    margin:6px 0 0;
+    color:var(--teal-light);
+    font-size:14px;
+  }
+  .body{
+    padding:28px 32px 32px;
+  }
+  label{
+    display:block;
+    font-size:15px;
+    font-weight:600;
+    margin-bottom:8px;
+    margin-top:24px;
+  }
+  label:first-of-type{margin-top:0;}
+  .required{color:var(--danger);}
+  .field-wrap{position:relative;}
+  input[type="text"], input[type="date"]{
+    width:100%;
+    font-family:inherit;
+    font-size:16px;
+    padding:14px 16px;
+    border:2px solid var(--line);
+    border-radius:8px;
+    outline:none;
+    transition:border-color .15s;
+    background:#fff;
+  }
+  input[type="text"]:focus, input[type="date"]:focus{
+    border-color:var(--teal);
+  }
+  select{
+    width:100%;
+    font-family:inherit;
+    font-size:16px;
+    padding:14px 16px;
+    border:2px solid var(--line);
+    border-radius:8px;
+    outline:none;
+    transition:border-color .15s;
+    background:#fff;
+    color:var(--ink);
+    appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%236b7280' stroke-width='2' fill='none' fill-rule='evenodd'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 16px center;
+  }
+  select:focus{border-color:var(--teal);}
+  select:disabled{background-color:#f3f4f6; cursor:not-allowed;}
+  .dropdown-list{
+    position:absolute;
+    top:calc(100% + 4px);
+    left:0;
+    right:0;
+    background:#fff;
+    border:2px solid var(--teal);
+    border-radius:8px;
+    max-height:240px;
+    overflow-y:auto;
+    z-index:20;
+    display:none;
+    box-shadow:0 8px 20px rgba(0,0,0,0.12);
+  }
+  .dropdown-list.open{display:block;}
+  .dropdown-item{
+    padding:12px 16px;
+    font-size:15px;
+    cursor:pointer;
+  }
+  .dropdown-item:hover, .dropdown-item.active{
+    background:var(--teal-light);
+  }
+  .dropdown-empty{
+    padding:12px 16px;
+    color:var(--muted);
+    font-size:14px;
+  }
+  .upload-box{
+    border:2px dashed var(--line);
+    border-radius:10px;
+    padding:24px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .upload-box:hover{border-color:var(--teal); background:var(--teal-light);}
+  .upload-box input[type="file"]{display:none;}
+  .upload-hint{color:var(--muted); font-size:14px; margin-top:6px;}
+  .preview{
+    margin-top:14px;
+    display:none;
+    text-align:center;
+  }
+  .preview img{
+    max-width:100%;
+    max-height:280px;
+    border-radius:8px;
+    border:1px solid var(--line);
+  }
+  .preview .filename{font-size:13px;color:var(--muted);margin-top:8px;}
+  button.submit{
+    width:100%;
+    margin-top:32px;
+    padding:16px;
+    font-size:17px;
+    font-weight:700;
+    color:#fff;
+    background:var(--teal);
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    transition:background .15s, transform .05s;
+  }
+  button.submit:hover:not(:disabled){background:var(--teal-dark);}
+  button.submit:active:not(:disabled){transform:scale(0.99);}
+  button.submit:disabled{background:#9ca3af; cursor:not-allowed;}
+  .msg{
+    margin-top:18px;
+    padding:14px 16px;
+    border-radius:8px;
+    font-size:14px;
+    display:none;
+  }
+  .msg.error{display:block; background:#fef2f2; color:var(--danger); border:1px solid #fecaca;}
+  .msg.success{display:block; background:#f0fdf4; color:var(--ok); border:1px solid #bbf7d0;}
+  .msg.loading{display:block; background:#f3f4f6; color:var(--muted); border:1px solid var(--line);}
+
+  /* ---------- footer ---------- */
+  .footer-note{
+    margin-top:28px;
+    text-align:center;
+  }
+  .footer-note .info{
+    font-size:12.5px;
+    color:var(--muted);
+    line-height:1.6;
+    max-width:420px;
+    margin:0 auto;
+  }
+  .footer-note .made-with-love{
+    margin-top:16px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+    font-size:12.5px;
+    color:var(--muted);
+    letter-spacing:0.01em;
+  }
+  .footer-note .heart{
+    display:inline-block;
+    color:#e11d48;
+    animation:heartbeat 1.6s ease-in-out infinite;
+    transform-origin:center;
+  }
+  @keyframes heartbeat{
+    0%, 100%{transform:scale(1);}
+    50%{transform:scale(1.2);}
+  }
+  .footer-note a{
+    color:var(--teal-dark);
+    font-weight:700;
+    text-decoration:none;
+    letter-spacing:0.02em;
+  }
+  .footer-note a:hover{text-decoration:underline;}
+
+  /* ---------- resubmission confirmation modal ---------- */
+  .confirm-overlay{
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.55);
+    align-items:center; justify-content:center;
+    z-index:200; padding:20px;
+  }
+  .confirm-overlay.open{display:flex;}
+  .confirm-box{
+    background:#fff;
+    border-radius:14px;
+    padding:28px 26px;
+    max-width:380px;
+    width:100%;
+    text-align:center;
+    box-shadow:0 12px 32px rgba(0,0,0,0.2);
+  }
+  .confirm-icon{font-size:32px; margin-bottom:8px;}
+  .confirm-title{font-size:17px; font-weight:700; margin-bottom:10px; color:var(--ink);}
+  .confirm-text{font-size:14px; color:var(--muted); line-height:1.6; margin-bottom:22px;}
+  .confirm-date{font-weight:700; color:var(--ink);}
+  .confirm-actions{display:flex; gap:10px;}
+  .confirm-actions button{
+    flex:1;
+    padding:12px;
+    border-radius:8px;
+    font-size:14.5px;
+    font-weight:700;
+    cursor:pointer;
+    border:none;
+  }
+  .confirm-cancel-btn{background:#f3f4f6; color:var(--ink);}
+  .confirm-cancel-btn:hover{background:#e5e7eb;}
+  .confirm-replace-btn{background:var(--danger); color:#fff;}
+  .confirm-replace-btn:hover{background:#b91c1c;}
+  .confirm-continue-btn{background:#d97706; color:#fff;}
+  .confirm-continue-btn:hover{background:#b45309;}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <h1>Daily Submission - Tehsil RAWALPINDI</h1>
+    <p>Select your name, choose the date, and upload today's logsheet.</p>
+  </div>
+  <div class="body">
+
+    <label>Group <span class="required">*</span></label>
+    <select id="groupSelect">
+      <option value="">Select your group...</option>
+    </select>
+
+    <label>Your Name <span class="required">*</span></label>
+    <div class="field-wrap">
+      <input type="text" id="employeeSearch" placeholder="Select your group first..." autocomplete="off" disabled>
+      <div class="dropdown-list" id="employeeDropdown"></div>
+    </div>
+
+    <label>Date <span class="required">*</span></label>
+    <input type="date" id="dateInput">
+
+    <label>Upload Logsheet <span class="required">*</span></label>
+    <div class="upload-box" id="uploadBox">
+      <div id="uploadLabel">📷 Tap to choose or take a photo</div>
+      <div class="upload-hint">JPG or PNG. Photo will be resized automatically.</div>
+      <input type="file" id="fileInput" accept="image/*" capture="environment">
+    </div>
+    <div class="preview" id="previewWrap">
+      <img id="previewImg" alt="Preview">
+      <div class="filename" id="previewName"></div>
+    </div>
+
+    <div class="msg" id="msgBox"></div>
+
+    <button class="submit" id="submitBtn">Submit</button>
+
+    <div class="footer-note">
+      <div class="info">
+        Only one submission is kept per person per day. Uploading again for the same date replaces the previous photo.
+      </div>
+      <div class="made-with-love">
+        Made with <span class="heart">❤️</span> by
+        <a href="https://iamrlz.dev" target="_blank" rel="noopener noreferrer">IAMRLZ</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">⚠️</div>
+    <div class="confirm-title">Replace your existing photo?</div>
+    <div class="confirm-text">
+      You already submitted a photo for <span id="confirmDate" class="confirm-date"></span>.
+      Are you sure you want to replace it with this new photo?
+    </div>
+    <div class="confirm-actions">
+      <button id="confirmCancelBtn" class="confirm-cancel-btn">Cancel</button>
+      <button id="confirmReplaceBtn" class="confirm-replace-btn">Yes, Replace It</button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm-overlay" id="pastDateOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">🕓</div>
+    <div class="confirm-title">Submitting for a previous date</div>
+    <div class="confirm-text">
+      You are submitting this for <span id="pastDateDate" class="confirm-date"></span> — a previous date.
+      Are you sure you want to continue?
+    </div>
+    <div class="confirm-actions">
+      <button id="pastDateCancelBtn" class="confirm-cancel-btn">Cancel</button>
+      <button id="pastDateContinueBtn" class="confirm-continue-btn">Yes, Continue</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, collection, doc, setDoc, getDoc, onSnapshot, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAyiuAx-u3_Yk4mGuS4hC7Fu2078bW9ADM",
+  authDomain: "pser2027.firebaseapp.com",
+  projectId: "pser2027",
+  storageBucket: "pser2027.firebasestorage.app",
+  messagingSenderId: "1001056199001",
+  appId: "1:1001056199001:web:0ad43aa7033e081fcdac48",
+  measurementId: "G-5MLD98MR2N"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ---------- state ----------
+let employees = [];       // [{id, name, groupId}]
+let groups = [];          // [{id, name}]
+let selectedEmployee = null;
+let compressedImageData = null; // base64 dataURL
+let selectedFileName = "";
+
+// ---------- elements ----------
+const groupSelect   = document.getElementById('groupSelect');
+const searchInput   = document.getElementById('employeeSearch');
+const dropdownEl    = document.getElementById('employeeDropdown');
+const dateInput     = document.getElementById('dateInput');
+const uploadBox     = document.getElementById('uploadBox');
+const fileInput     = document.getElementById('fileInput');
+const uploadLabel   = document.getElementById('uploadLabel');
+const previewWrap   = document.getElementById('previewWrap');
+const previewImg    = document.getElementById('previewImg');
+const previewName   = document.getElementById('previewName');
+const msgBox        = document.getElementById('msgBox');
+const submitBtn     = document.getElementById('submitBtn');
+const confirmOverlay   = document.getElementById('confirmOverlay');
+const confirmDateEl    = document.getElementById('confirmDate');
+const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+const confirmReplaceBtn = document.getElementById('confirmReplaceBtn');
+const pastDateOverlay    = document.getElementById('pastDateOverlay');
+const pastDateDateEl     = document.getElementById('pastDateDate');
+const pastDateCancelBtn  = document.getElementById('pastDateCancelBtn');
+const pastDateContinueBtn = document.getElementById('pastDateContinueBtn');
+
+function getPKTDateString(){
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(new Date());
+}
+const todayStr = getPKTDateString();
+dateInput.value = todayStr;
+dateInput.max = todayStr;
+
+// formats a plain 'YYYY-MM-DD' date as e.g. "Tuesday, 16 July 2026", anchored to
+// Pakistan midnight so the weekday is correct no matter what timezone the device is in
+function formatDateWithDay(dateStr){
+  const d = new Date(dateStr + 'T00:00:00+05:00');
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Karachi', weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+  }).format(d);
+}
+
+// used to stamp the submission time shown to the user, in Pakistan Time
+function getPKTTimeString(){
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit', hour12: true
+  }).format(new Date()) + ' PKT';
+}
+
+// formats an actual stored Firestore Timestamp (e.g. an existing submission's
+// real upload time) in Pakistan Time — used so the "replace?" prompt shows when
+// the ORIGINAL photo was submitted, not the current moment
+function formatFirestoreTimePKT(timestamp){
+  if (!timestamp || typeof timestamp.toDate !== 'function') return 'an earlier time';
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Karachi', hour: '2-digit', minute: '2-digit', hour12: true
+  }).format(timestamp.toDate()) + ' PKT';
+}
+
+// ---------- live groups list ----------
+onSnapshot(collection(db, 'groups'), snap => {
+  groups = snap.docs
+    .map(d => ({ id: d.id, name: d.data().name || '' }))
+    .sort((a,b) => a.name.localeCompare(b.name));
+  const currentValue = groupSelect.value;
+  groupSelect.innerHTML = '<option value="">Select your group...</option>' +
+    groups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+  if (currentValue && groups.some(g => g.id === currentValue)){
+    groupSelect.value = currentValue;
+  }
+});
+
+function escapeHtml(s){
+  return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+groupSelect.addEventListener('change', () => {
+  selectedEmployee = null;
+  searchInput.value = '';
+  if (groupSelect.value){
+    searchInput.disabled = false;
+    searchInput.placeholder = 'Start typing your name...';
+  } else {
+    searchInput.disabled = true;
+    searchInput.placeholder = 'Select your group first...';
+  }
+  renderDropdown('');
+  closeDropdown();
+});
+
+// ---------- live employee list ----------
+onSnapshot(collection(db, 'employees'), snap => {
+  employees = snap.docs
+    .map(d => ({ id: d.id, name: d.data().name || '', groupId: d.data().groupId || '' }))
+    .sort((a,b) => a.name.localeCompare(b.name));
+  renderDropdown(searchInput.value);
+});
+
+function renderDropdown(filterText){
+  if (!groupSelect.value){
+    dropdownEl.innerHTML = `<div class="dropdown-empty">Please select your group first.</div>`;
+    return;
+  }
+  const groupEmployees = employees.filter(e => e.groupId === groupSelect.value);
+  const q = filterText.trim().toLowerCase();
+  const matches = q
+    ? groupEmployees.filter(e => e.name.toLowerCase().includes(q))
+    : groupEmployees;
+
+  dropdownEl.innerHTML = '';
+  if (matches.length === 0){
+    const div = document.createElement('div');
+    div.className = 'dropdown-empty';
+    div.textContent = groupEmployees.length === 0
+      ? 'No employees found in this group yet.'
+      : 'No matching names.';
+    dropdownEl.appendChild(div);
+  } else {
+    matches.slice(0, 50).forEach(emp => {
+      const div = document.createElement('div');
+      div.className = 'dropdown-item';
+      div.textContent = emp.name;
+      div.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        selectedEmployee = emp;
+        searchInput.value = emp.name;
+        closeDropdown();
+      });
+      dropdownEl.appendChild(div);
+    });
+  }
+}
+
+function openDropdown(){ dropdownEl.classList.add('open'); }
+function closeDropdown(){ dropdownEl.classList.remove('open'); }
+
+searchInput.addEventListener('focus', () => { renderDropdown(searchInput.value); openDropdown(); });
+searchInput.addEventListener('input', () => {
+  selectedEmployee = null;
+  renderDropdown(searchInput.value);
+  openDropdown();
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.field-wrap')) closeDropdown();
+});
+
+// ---------- file upload + client-side compression ----------
+uploadBox.addEventListener('click', () => fileInput.click());
+
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  selectedFileName = file.name;
+  showMessage('loading', 'Preparing photo...');
+  try {
+    compressedImageData = await compressImage(file, 1000, 0.6);
+    previewImg.src = compressedImageData;
+    previewName.textContent = selectedFileName;
+    previewWrap.style.display = 'block';
+    uploadLabel.textContent = '✅ Photo ready — tap to change';
+    clearMessage();
+  } catch (err) {
+    showMessage('error', 'Could not process that image. Please try another photo.');
+    compressedImageData = null;
+  }
+});
+
+function compressImage(file, maxWidth, quality){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('read failed'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('image load failed'));
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / img.width);
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ---------- messages ----------
+function showMessage(type, text){
+  msgBox.className = 'msg ' + type;
+  msgBox.textContent = text;
+}
+function clearMessage(){
+  msgBox.className = 'msg';
+  msgBox.textContent = '';
+}
+
+// ---------- confirmation modal helpers ----------
+let _resolvePastDate = null;
+pastDateCancelBtn.addEventListener('click', () => {
+  pastDateOverlay.classList.remove('open');
+  if (_resolvePastDate) _resolvePastDate(false);
+});
+pastDateContinueBtn.addEventListener('click', () => {
+  pastDateOverlay.classList.remove('open');
+  if (_resolvePastDate) _resolvePastDate(true);
+});
+function askPastDateConfirm(date){
+  return new Promise(resolve => {
+    _resolvePastDate = resolve;
+    pastDateDateEl.textContent = `${formatDateWithDay(date)} (submission time: ${getPKTTimeString()})`;
+    pastDateOverlay.classList.add('open');
+  });
+}
+
+let _resolveReplace = null;
+confirmCancelBtn.addEventListener('click', () => {
+  confirmOverlay.classList.remove('open');
+  if (_resolveReplace) _resolveReplace(false);
+});
+confirmReplaceBtn.addEventListener('click', () => {
+  confirmOverlay.classList.remove('open');
+  if (_resolveReplace) _resolveReplace(true);
+});
+function askReplaceConfirm(date, originalUploadTime){
+  return new Promise(resolve => {
+    _resolveReplace = resolve;
+    confirmDateEl.textContent = `${formatDateWithDay(date)} at ${formatFirestoreTimePKT(originalUploadTime)}`;
+    confirmOverlay.classList.add('open');
+  });
+}
+
+// ---------- submit ----------
+submitBtn.addEventListener('click', async () => {
+  clearMessage();
+
+  if (!groupSelect.value){
+    showMessage('error', 'Please select your group.');
+    return;
+  }
+  if (!selectedEmployee){
+    showMessage('error', 'Please select your name from the list.');
+    return;
+  }
+  const date = dateInput.value;
+  if (!date){
+    showMessage('error', 'Please choose a date.');
+    return;
+  }
+  if (date > todayStr){
+    showMessage('error', 'You cannot submit for a future date. Please choose today or an earlier date.');
+    return;
+  }
+  if (!compressedImageData){
+    showMessage('error', 'Please upload a photo.');
+    return;
+  }
+
+  // step 1: if this is a previous date, confirm before continuing
+  if (date < todayStr){
+    const proceed = await askPastDateConfirm(date);
+    if (!proceed) return;
+  }
+
+  submitBtn.disabled = true;
+  showMessage('loading', 'Checking...');
+
+  try {
+    const docId = `${selectedEmployee.id}_${date}`;
+    const existingSnap = await getDoc(doc(db, 'dailyLogs', docId));
+    if (existingSnap.exists()){
+      clearMessage();
+      submitBtn.disabled = false;
+      const proceedReplace = await askReplaceConfirm(date, existingSnap.data().uploadTime);
+      if (!proceedReplace) return;
+    }
+    await performSubmit(date);
+  } catch (err) {
+    console.error(err);
+    showMessage('error', 'Could not check your previous submission. Please check your connection and try again.');
+    submitBtn.disabled = false;
+  }
+});
+
+async function performSubmit(date){
+  submitBtn.disabled = true;
+  showMessage('loading', 'Submitting...');
+
+  try {
+    const selectedGroupName = groupSelect.options[groupSelect.selectedIndex].text;
+    const docId = `${selectedEmployee.id}_${date}`;
+    await setDoc(doc(db, 'dailyLogs', docId), {
+      employeeId: selectedEmployee.id,
+      employeeName: selectedEmployee.name,
+      groupId: groupSelect.value,
+      groupName: selectedGroupName,
+      date: date,
+      imageBase64: compressedImageData,
+      uploadTime: serverTimestamp()
+    });
+
+    showMessage('success', `Thank you, ${selectedEmployee.name}! Your photo for ${formatDateWithDay(date)} has been submitted. Submission time: ${getPKTTimeString()}.`);
+    compressedImageData = null;
+    fileInput.value = '';
+    previewWrap.style.display = 'none';
+    uploadLabel.textContent = '📷 Tap to choose or take a photo';
+  } catch (err) {
+    console.error(err);
+    showMessage('error', 'Submission failed. Please check your connection and try again.');
+  } finally {
+    submitBtn.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
