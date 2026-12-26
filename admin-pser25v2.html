@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Submission Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal:#0f766e;
+    --teal-dark:#0b544e;
+    --teal-light:#e6f4f2;
+    --ink:#1f2937;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --bg:#f6f7f8;
+    --danger:#dc2626;
+    --danger-light:#fef2f2;
+    --ok:#16a34a;
+    --ok-light:#f0fdf4;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    padding:28px 24px 80px;
+  }
+  .wrap{max-width:980px; margin:0 auto;}
+  .top-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:16px;
+    margin-bottom:24px;
+  }
+  h1{margin:0; font-size:24px; font-weight:800;}
+  .live-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ok);
+    background:var(--ok-light);
+    border:1px solid #bbf7d0;
+    padding:4px 10px;
+    border-radius:999px;
+    margin-left:10px;
+    vertical-align:middle;
+  }
+  .live-dot{
+    width:7px; height:7px; border-radius:50%;
+    background:var(--ok);
+    animation:pulse 1.6s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(22,163,74,0.5);}
+    70%{box-shadow:0 0 0 6px rgba(22,163,74,0);}
+    100%{box-shadow:0 0 0 0 rgba(22,163,74,0);}
+  }
+  .date-control{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:#fff;
+    padding:10px 14px;
+    border-radius:8px;
+    border:1px solid var(--line);
+  }
+  .date-control label{font-size:13px; font-weight:600; color:var(--muted);}
+  .date-control input{
+    border:none;
+    font-size:15px;
+    font-family:inherit;
+    font-weight:600;
+    color:var(--ink);
+    outline:none;
+  }
+  .view-data-btn{
+    background:var(--teal);
+    color:#fff;
+    border:none;
+    font-size:13px;
+    font-weight:700;
+    padding:8px 14px;
+    border-radius:6px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .view-data-btn:hover:not(:disabled){background:var(--teal-dark);}
+  .view-data-btn:disabled{background:#9ca3af; cursor:not-allowed;}
+  .load-status{
+    font-size:12.5px;
+    color:var(--muted);
+    margin:-16px 0 20px;
+    text-align:right;
+  }
+  .summary-row{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+    margin-bottom:28px;
+  }
+  .summary-card{
+    background:#fff;
+    border-radius:12px;
+    padding:20px 22px;
+    border:1px solid var(--line);
+    box-shadow:0 1px 2px rgba(0,0,0,0.03);
+  }
+  .summary-card .num{font-size:32px; font-weight:800; line-height:1;}
+  .summary-card .label{font-size:13px; color:var(--muted); margin-top:8px; font-weight:600;}
+  .summary-card.total .num{color:var(--ink);}
+  .summary-card.submitted .num{color:var(--ok);}
+  .summary-card.pending .num{color:var(--danger);}
+
+  .search-row{margin-bottom:16px;}
+  .search-row input{
+    width:100%;
+    max-width:340px;
+    padding:11px 14px;
+    font-size:14px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    font-family:inherit;
+    outline:none;
+  }
+  .search-row input:focus{border-color:var(--teal);}
+
+  .lists-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    margin-bottom:32px;
+  }
+  @media (max-width:720px){
+    .lists-row{grid-template-columns:1fr;}
+    .summary-row{grid-template-columns:1fr;}
+  }
+  .list-panel{
+    background:#fff;
+    border-radius:12px;
+    border:1px solid var(--line);
+    overflow:hidden;
+  }
+  .list-panel .list-head{
+    padding:14px 18px;
+    font-weight:700;
+    font-size:15px;
+    border-bottom:1px solid var(--line);
+  }
+  .list-panel.submitted .list-head{color:var(--ok); background:var(--ok-light);}
+  .list-panel.pending .list-head{color:var(--danger); background:var(--danger-light);}
+  .list-body{max-height:420px; overflow-y:auto;}
+  .row-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px 18px;
+    border-bottom:1px solid #f3f4f6;
+    font-size:14.5px;
+  }
+  .row-item:last-child{border-bottom:none;}
+  .row-item .name{font-weight:600;}
+  .row-item .time{color:var(--muted); font-size:13px;}
+  .row-item .view-btn{
+    background:none;
+    border:1px solid var(--teal);
+    color:var(--teal);
+    font-size:12px;
+    font-weight:600;
+    padding:4px 10px;
+    border-radius:6px;
+    cursor:pointer;
+    margin-left:10px;
+  }
+  .row-item .view-btn:hover{background:var(--teal-light);}
+  .row-item .download-btn{
+    background:none;
+    border:1px solid var(--muted);
+    color:var(--ink);
+    font-size:12px;
+    font-weight:600;
+    padding:4px 10px;
+    border-radius:6px;
+    cursor:pointer;
+    margin-left:8px;
+  }
+  .row-item .download-btn:hover{background:#f3f4f6;}
+  .row-right{display:flex; align-items:center;}
+  .dl-all-btn{
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    font-size:13px;
+    font-weight:600;
+    padding:10px 16px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .dl-all-btn:hover:not(:disabled){background:#374151;}
+  .dl-all-btn:disabled{background:#9ca3af; cursor:not-allowed;}
+  .dl-day-btn{
+    background:none;
+    border:1px solid var(--ok);
+    color:var(--ok);
+    font-size:12px;
+    font-weight:600;
+    padding:5px 10px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .dl-day-btn:hover:not(:disabled){background:var(--ok-light);}
+  .dl-day-btn:disabled{opacity:0.5; cursor:not-allowed;}
+  .empty-state{
+    padding:24px 18px;
+    text-align:center;
+    color:var(--muted);
+    font-size:14px;
+  }
+
+  .manage-panel{
+    background:#fff;
+    border-radius:12px;
+    border:1px solid var(--line);
+    padding:18px 20px;
+    margin-bottom:16px;
+  }
+  .manage-panel summary{
+    cursor:pointer;
+    font-weight:700;
+    font-size:15px;
+    outline:none;
+  }
+  .manage-body{margin-top:16px;}
+  .add-row{display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
+  .add-row input, .add-row select{
+    flex:1;
+    min-width:140px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    font-family:inherit;
+    font-size:14px;
+    background:#fff;
+  }
+  .add-row button{
+    padding:10px 18px;
+    background:var(--teal);
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .add-row button:hover{background:var(--teal-dark);}
+  .csv-import-row{
+    margin-bottom:16px;
+    padding-top:14px;
+    border-top:1px dashed var(--line);
+  }
+  .csv-import-label{
+    font-size:13px;
+    color:var(--muted);
+    margin-bottom:8px;
+  }
+  .csv-import-controls{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+  .csv-import-controls input[type="file"]{
+    font-size:13px;
+    max-width:260px;
+  }
+  .csv-import-controls select{
+    font-size:13px;
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    font-family:inherit;
+    background:#fff;
+    max-width:220px;
+  }
+  .csv-import-controls button{
+    padding:9px 16px;
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .csv-import-controls button:hover:not(:disabled){background:#374151;}
+  .csv-import-controls button:disabled{background:#9ca3af; cursor:not-allowed;}
+  .csv-import-msg{
+    margin-top:10px;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .csv-import-msg.success{color:var(--ok);}
+  .csv-import-msg.error{color:var(--danger);}
+  .emp-list-item{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:8px 0; border-bottom:1px solid #f3f4f6; font-size:14px; gap:10px;
+  }
+  .emp-list-item .emp-name{flex:1; min-width:0;}
+  .emp-list-item select{
+    font-size:12.5px;
+    padding:5px 8px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-family:inherit;
+    background:#fff;
+    max-width:140px;
+  }
+  .emp-list-item button{
+    background:none; border:none; color:var(--danger);
+    cursor:pointer; font-size:13px; font-weight:600; flex-shrink:0;
+  }
+  .delete-all-btn{
+    background:var(--danger-light);
+    color:var(--danger);
+    border:1px solid #fecaca;
+    font-size:12.5px;
+    font-weight:600;
+    padding:7px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .delete-all-btn:hover:not(:disabled){background:#fee2e2;}
+  .delete-all-btn:disabled{opacity:0.6; cursor:not-allowed;}
+  .emp-search-input{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    font-family:inherit;
+    font-size:14px;
+    margin-bottom:14px;
+    outline:none;
+  }
+  .emp-search-input:focus{border-color:var(--teal);}
+  .group-list-item{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:8px 0; border-bottom:1px solid #f3f4f6; font-size:14px;
+    flex-wrap:wrap; gap:8px;
+  }
+  .group-list-item button{
+    background:none; border:none; color:var(--danger);
+    cursor:pointer; font-size:13px; font-weight:600;
+  }
+  .group-list-item .rename-btn{color:var(--teal);}
+  .group-list-item .delete-all-in-group-btn{color:#b91c1c; font-weight:700;}
+
+  /* ---------- group report table ---------- */
+  .group-report-panel{
+    background:#fff;
+    border-radius:12px;
+    border:1px solid var(--line);
+    margin-bottom:24px;
+    overflow:hidden;
+  }
+  .group-report-panel .panel-head{
+    padding:14px 18px;
+    font-weight:700;
+    font-size:15px;
+    border-bottom:1px solid var(--line);
+    background:#fafafa;
+  }
+  .group-report-scroll{
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .group-report-table{width:100%; min-width:420px; border-collapse:collapse; font-size:14px;}
+  .group-report-table th{
+    text-align:left;
+    padding:10px 18px;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    color:var(--muted);
+    border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+  .group-report-table td{
+    padding:10px 18px;
+    border-bottom:1px solid #f3f4f6;
+    white-space:nowrap;
+  }
+  .group-report-table tr:last-child td{border-bottom:none;}
+  .group-report-table .num-submitted{color:var(--ok); font-weight:700;}
+  .group-report-table .num-pending{color:var(--danger); font-weight:700;}
+  @media (max-width:480px){
+    .group-report-table{min-width:360px; font-size:13px;}
+    .group-report-table th, .group-report-table td{padding:8px 10px;}
+  }
+
+  /* ---------- per-group accordion sections ---------- */
+  .group-section{
+    background:#fff;
+    border-radius:12px;
+    border:1px solid var(--line);
+    margin-bottom:14px;
+    overflow:hidden;
+  }
+  .group-section summary{
+    cursor:pointer;
+    padding:14px 18px;
+    font-weight:700;
+    font-size:15px;
+    list-style:none;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .group-section summary::-webkit-details-marker{display:none;}
+  .group-section summary .g-badge{
+    font-size:12px;
+    font-weight:600;
+    color:var(--muted);
+  }
+  .group-section .g-actions{
+    display:flex; gap:8px; flex-wrap:wrap;
+  }
+  .group-section .g-actions button{
+    font-size:12px;
+    font-weight:600;
+    padding:5px 10px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .g-download-btn{background:none; border:1px solid var(--ok); color:var(--ok);}
+  .g-download-btn:hover:not(:disabled){background:var(--ok-light);}
+  .g-alltime-btn{background:none; border:1px solid var(--teal); color:var(--teal);}
+  .g-alltime-btn:hover:not(:disabled){background:var(--teal-light);}
+  .g-report-btn{background:none; border:1px solid var(--muted); color:var(--ink);}
+  .g-report-btn:hover:not(:disabled){background:#f3f4f6;}
+  .group-section .g-body{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0;
+    border-top:1px solid var(--line);
+  }
+  @media (max-width:720px){
+    .group-section .g-body{grid-template-columns:1fr;}
+  }
+  .group-section .g-col{padding:0; display:flex; flex-direction:column;}
+  .group-section .g-col-head{
+    padding:10px 18px;
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--muted);
+    border-bottom:1px solid #f3f4f6;
+    flex-shrink:0;
+  }
+  .group-section .g-col-body{
+    max-height:320px;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .group-section .g-col:first-child{border-right:1px solid var(--line);}
+  @media (max-width:720px){
+    .group-section .g-col:first-child{border-right:none; border-bottom:1px solid var(--line);}
+    .group-section .g-col-body{max-height:260px;}
+  }
+  .pin-btn{
+    background:none;
+    border:none;
+    cursor:pointer;
+    font-size:15px;
+    padding:2px 4px;
+    margin-right:4px;
+    opacity:0.35;
+    filter:grayscale(1);
+    vertical-align:middle;
+  }
+  .pin-btn:hover{opacity:0.7;}
+  .pin-btn.pin-active{opacity:1; filter:none;}
+  .group-section.pinned{
+    border-color:var(--teal);
+    box-shadow:0 0 0 1px var(--teal);
+  }
+  .group-section.pinned summary{background:var(--teal-light);}
+
+  .modal-overlay{
+    display:none;
+    position:fixed; inset:0; background:rgba(0,0,0,0.6);
+    align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal-box{background:#fff; border-radius:12px; padding:16px; max-width:min(90vw,520px); max-height:90vh; overflow:auto;}
+  .modal-box img{width:100%; border-radius:8px; display:block;}
+  .modal-box .modal-title{font-weight:700; margin-bottom:10px; font-size:15px;}
+  .modal-close{
+    display:block; margin:14px auto 0; padding:8px 20px;
+    background:var(--ink); color:#fff; border:none; border-radius:8px; cursor:pointer;
+  }
+
+  /* ---------- PIN gate ---------- */
+  #pinGateOverlay{
+    position:fixed; inset:0; background:var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    z-index:1000; padding:20px;
+  }
+  .pin-box{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:36px 32px;
+    max-width:340px;
+    width:100%;
+    text-align:center;
+    box-shadow:0 8px 24px rgba(0,0,0,0.08);
+  }
+  .pin-box .lock-icon{font-size:32px; margin-bottom:10px;}
+  .pin-box h2{margin:0 0 6px; font-size:18px; font-weight:800;}
+  .pin-box p{margin:0 0 20px; font-size:13.5px; color:var(--muted);}
+  .pin-box input{
+    width:100%;
+    font-family:inherit;
+    font-size:20px;
+    letter-spacing:4px;
+    text-align:center;
+    padding:12px;
+    border:2px solid var(--line);
+    border-radius:8px;
+    outline:none;
+    margin-bottom:14px;
+  }
+  .pin-box input:focus{border-color:var(--teal);}
+  .pin-box button{
+    width:100%;
+    padding:12px;
+    background:var(--teal);
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    font-weight:700;
+    font-size:15px;
+    cursor:pointer;
+  }
+  .pin-box button:hover{background:var(--teal-dark);}
+  .pin-box .pin-error{
+    color:var(--danger);
+    font-size:13px;
+    margin-top:10px;
+    display:none;
+  }
+  #dashboardContent{display:none;}
+</style>
+</head>
+<body>
+
+<div id="pinGateOverlay">
+  <div class="pin-box">
+    <div class="lock-icon">🔒</div>
+    <h2>Admin Access</h2>
+    <p>Enter the PIN to open the submission dashboard.</p>
+    <input type="password" id="pinInput" inputmode="numeric" placeholder="••••" maxlength="12" autocomplete="off">
+    <button id="pinSubmitBtn">Unlock</button>
+    <div class="pin-error" id="pinError">Incorrect PIN. Please try again.</div>
+  </div>
+</div>
+
+<div id="dashboardContent">
+<div class="wrap">
+
+  <div class="top-row">
+    <div>
+      <h1>Submission Dashboard <span class="live-pill"><span class="live-dot"></span>Live</span></h1>
+    </div>
+    <div class="date-control">
+      <label for="dashDate">Viewing date</label>
+      <input type="date" id="dashDate">
+      <button id="viewDataBtn" class="view-data-btn">View Data</button>
+    </div>
+  </div>
+  <div class="load-status" id="loadStatus"></div>
+
+  <div style="margin-bottom:20px; display:flex; gap:10px; flex-wrap:wrap;">
+    <button id="downloadAllTimeBtn" class="dl-all-btn">⬇ Download All Submissions (All Time)</button>
+  </div>
+
+  <div class="summary-row">
+    <div class="summary-card total">
+      <div class="num" id="totalCount">0</div>
+      <div class="label">Total Employees</div>
+    </div>
+    <div class="summary-card submitted">
+      <div class="num" id="submittedCount">0</div>
+      <div class="label">Submitted</div>
+    </div>
+    <div class="summary-card pending">
+      <div class="num" id="pendingCount">0</div>
+      <div class="label">Pending</div>
+    </div>
+  </div>
+
+  <div class="search-row" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+    <input type="text" id="filterInput" placeholder="Search employee name...">
+    <button id="downloadNameListBtn" class="dl-day-btn" style="white-space:nowrap;">⬇ Download Name List (CSV)</button>
+  </div>
+
+  <div class="lists-row">
+    <div class="list-panel submitted">
+      <div class="list-head" style="display:flex; justify-content:space-between; align-items:center;">
+        <span>Submitted Today ✅</span>
+        <button id="downloadDayBtn" class="dl-day-btn">⬇ Download All (This Date)</button>
+      </div>
+      <div class="list-body" id="submittedList"></div>
+    </div>
+    <div class="list-panel pending">
+      <div class="list-head">Pending Submission ❌</div>
+      <div class="list-body" id="pendingList"></div>
+    </div>
+  </div>
+
+  <div class="group-report-panel">
+    <div class="panel-head">Group Report</div>
+    <div class="group-report-scroll">
+      <table class="group-report-table">
+        <thead>
+          <tr><th>Group</th><th>Total</th><th>Submitted</th><th>Pending</th></tr>
+        </thead>
+        <tbody id="groupReportBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="groupSectionsWrap" style="margin-bottom:24px;"></div>
+
+  <details class="manage-panel">
+    <summary>Manage Groups</summary>
+    <div class="manage-body">
+      <div class="add-row">
+        <input type="text" id="newGroupName" placeholder="Group name (e.g. G1)">
+        <button id="addGroupBtn">Add Group</button>
+      </div>
+      <div id="groupManageList"></div>
+    </div>
+  </details>
+
+  <details class="manage-panel">
+    <summary>Manage Employee List</summary>
+    <div class="manage-body">
+      <div class="add-row">
+        <select id="newEmpGroup">
+          <option value="">Select group...</option>
+        </select>
+        <input type="text" id="newEmpName" placeholder="Employee full name">
+        <button id="addEmpBtn">Add Employee</button>
+      </div>
+      <div class="csv-import-row">
+        <div class="csv-import-label">
+          Or bulk-add from a CSV / text file. Supports a "name" column and an optional "group" column
+          (unlisted groups are created automatically). If your file has no group column, rows will use the
+          default group selected below.
+        </div>
+        <div class="csv-import-controls">
+          <input type="file" id="csvFileInput" accept=".csv,.txt">
+          <select id="csvDefaultGroup">
+            <option value="">Default group (if file has no group column)...</option>
+          </select>
+          <button id="csvImportBtn">Import Names</button>
+        </div>
+        <div class="csv-import-msg" id="csvImportMsg"></div>
+      </div>
+      <input type="text" id="empSearchInput" placeholder="Search employees by name or group..." class="emp-search-input">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="font-size:13px; color:var(--muted);"><span id="empCountLabel">0</span> employee(s) in the list</div>
+        <button id="deleteAllEmpBtn" class="delete-all-btn">🗑 Delete All Employees</button>
+      </div>
+      <div id="empManageList"></div>
+    </div>
+  </details>
+
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle"></div>
+    <img id="modalImg" alt="Submitted photo">
+    <button class="modal-close" id="modalClose">Close</button>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, collection, doc, addDoc, deleteDoc, updateDoc, onSnapshot, getDocs,
+  query, where
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ======================================================
+// EDIT ME: paste the SAME Firebase project config used in submit.html
+// ======================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyAyiuAx-u3_Yk4mGuS4hC7Fu2078bW9ADM",
+  authDomain: "pser2027.firebaseapp.com",
+  projectId: "pser2027",
+  storageBucket: "pser2027.firebasestorage.app",
+  messagingSenderId: "1001056199001",
+  appId: "1:1001056199001:web:0ad43aa7033e081fcdac48",
+  measurementId: "G-5MLD98MR2N"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// ======================================================
+// EDIT ME: set your own PIN here. Keep in mind this is a light deterrent,
+// not real security — anyone who views the page source can see it.
+// ======================================================
+const ADMIN_PIN = "5522";
+
+const pinGateOverlay  = document.getElementById('pinGateOverlay');
+const dashboardContent = document.getElementById('dashboardContent');
+const pinInput        = document.getElementById('pinInput');
+const pinSubmitBtn     = document.getElementById('pinSubmitBtn');
+const pinError         = document.getElementById('pinError');
+
+function unlockDashboard(){
+  pinGateOverlay.style.display = 'none';
+  dashboardContent.style.display = 'block';
+  sessionStorage.setItem('adminUnlocked', 'true');
+}
+
+function attemptUnlock(){
+  if (pinInput.value === ADMIN_PIN){
+    pinError.style.display = 'none';
+    unlockDashboard();
+  } else {
+    pinError.style.display = 'block';
+    pinInput.value = '';
+    pinInput.focus();
+  }
+}
+
+if (sessionStorage.getItem('adminUnlocked') === 'true'){
+  unlockDashboard();
+} else {
+  pinInput.focus();
+}
+
+pinSubmitBtn.addEventListener('click', attemptUnlock);
+pinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') attemptUnlock(); });
+
+// ---------- state ----------
+let employees = [];        // [{id, name, groupId, groupName}]
+let groups = [];           // [{id, name}]
+let submittedMap = {};      // employeeId -> {name, uploadTime, imageBase64, groupId, groupName}
+let filterText = '';
+let logsUnsub = null;
+
+// ---------- elements ----------
+const dateEl        = document.getElementById('dashDate');
+const viewDataBtn   = document.getElementById('viewDataBtn');
+const loadStatus    = document.getElementById('loadStatus');
+const totalCountEl  = document.getElementById('totalCount');
+const submittedCntEl= document.getElementById('submittedCount');
+const pendingCntEl  = document.getElementById('pendingCount');
+const submittedListEl = document.getElementById('submittedList');
+const pendingListEl   = document.getElementById('pendingList');
+const filterInput   = document.getElementById('filterInput');
+const empManageList = document.getElementById('empManageList');
+const empSearchInput = document.getElementById('empSearchInput');
+const empCountLabel = document.getElementById('empCountLabel');
+const deleteAllEmpBtn = document.getElementById('deleteAllEmpBtn');
+const newEmpName    = document.getElementById('newEmpName');
+const newEmpGroup   = document.getElementById('newEmpGroup');
+const addEmpBtn     = document.getElementById('addEmpBtn');
+const csvFileInput  = document.getElementById('csvFileInput');
+const csvImportBtn  = document.getElementById('csvImportBtn');
+const csvImportMsg  = document.getElementById('csvImportMsg');
+const csvDefaultGroup = document.getElementById('csvDefaultGroup');
+const newGroupName  = document.getElementById('newGroupName');
+const addGroupBtn   = document.getElementById('addGroupBtn');
+const groupManageList = document.getElementById('groupManageList');
+const groupReportBody = document.getElementById('groupReportBody');
+const groupSectionsWrap = document.getElementById('groupSectionsWrap');
+const modalOverlay  = document.getElementById('modalOverlay');
+const modalImg      = document.getElementById('modalImg');
+const modalTitle    = document.getElementById('modalTitle');
+const modalClose    = document.getElementById('modalClose');
+const downloadDayBtn     = document.getElementById('downloadDayBtn');
+const downloadAllTimeBtn = document.getElementById('downloadAllTimeBtn');
+const downloadNameListBtn = document.getElementById('downloadNameListBtn');
+
+// default viewing date = today in Pakistan Time (PKT), regardless of the device's own timezone
+function getPKTDateString(){
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).format(new Date());
+}
+dateEl.value = getPKTDateString();
+
+// ---------- groups (real-time) ----------
+onSnapshot(collection(db, 'groups'), snap => {
+  groups = snap.docs
+    .map(d => ({ id: d.id, name: d.data().name || '' }))
+    .sort((a,b) => a.name.localeCompare(b.name));
+  renderGroupManageList();
+  renderGroupSelects();
+  render();
+});
+
+function renderGroupSelects(){
+  const optionsHtml = '<option value="">Select group...</option>' +
+    groups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+  const csvOptionsHtml = '<option value="">Default group (if file has no group column)...</option>' +
+    groups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+  const prevNewEmpGroup = newEmpGroup.value;
+  const prevCsvDefaultGroup = csvDefaultGroup.value;
+  newEmpGroup.innerHTML = optionsHtml;
+  csvDefaultGroup.innerHTML = csvOptionsHtml;
+  if (groups.some(g => g.id === prevNewEmpGroup)) newEmpGroup.value = prevNewEmpGroup;
+  if (groups.some(g => g.id === prevCsvDefaultGroup)) csvDefaultGroup.value = prevCsvDefaultGroup;
+}
+
+// ---------- employees (real-time) ----------
+onSnapshot(collection(db, 'employees'), snap => {
+  employees = snap.docs
+    .map(d => ({
+      id: d.id,
+      name: d.data().name || '',
+      groupId: d.data().groupId || '',
+      groupName: d.data().groupName || 'Unassigned'
+    }))
+    .sort((a,b) => a.name.localeCompare(b.name));
+  renderEmployeeManageList();
+  render();
+});
+
+// ---------- daily logs for selected date ----------
+// Loads on demand (via the "View Data" button) rather than automatically on every
+// date-picker change, since re-subscribing on every keystroke/click was the main
+// cause of sluggish loading. Once loaded, that date stays live (auto-updating)
+// until a different date is loaded.
+let loadedDate = null;
+
+function subscribeToLogs(date){
+  if (logsUnsub) logsUnsub();
+  loadedDate = date;
+  loadStatus.textContent = `Loading data for ${date}...`;
+  viewDataBtn.disabled = true;
+  const q = query(collection(db, 'dailyLogs'), where('date', '==', date));
+  let firstLoad = true;
+  logsUnsub = onSnapshot(q, snap => {
+    submittedMap = {};
+    snap.forEach(d => {
+      const data = d.data();
+      submittedMap[data.employeeId] = {
+        name: data.employeeName,
+        uploadTime: data.uploadTime,
+        imageBase64: data.imageBase64,
+        groupId: data.groupId || '',
+        groupName: data.groupName || 'Unassigned'
+      };
+    });
+    render();
+    if (firstLoad){
+      loadStatus.textContent = `Showing live data for ${date}.`;
+      viewDataBtn.disabled = false;
+      firstLoad = false;
+    }
+  }, err => {
+    console.error(err);
+    loadStatus.textContent = `Could not load data for ${date}. Please try again.`;
+    viewDataBtn.disabled = false;
+  });
+}
+subscribeToLogs(dateEl.value);
+
+viewDataBtn.addEventListener('click', () => subscribeToLogs(dateEl.value));
+dateEl.addEventListener('change', () => {
+  if (dateEl.value !== loadedDate){
+    loadStatus.textContent = `Date changed to ${dateEl.value} — click "View Data" to load it.`;
+  }
+});
+
+filterInput.addEventListener('input', () => {
+  filterText = filterInput.value.trim().toLowerCase();
+  render();
+});
+
+// ---------- render ----------
+function formatTime(ts){
+  if (!ts) return '';
+  const d = ts.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleString(undefined, { hour: '2-digit', minute:'2-digit', month:'short', day:'numeric' });
+}
+
+function render(){
+  const total = employees.length;
+  let submittedCount = 0;
+
+  submittedListEl.innerHTML = '';
+  pendingListEl.innerHTML = '';
+
+  const filtered = employees.filter(e => !filterText || e.name.toLowerCase().includes(filterText));
+
+  const submittedRows = [];
+  const pendingRows = [];
+
+  filtered.forEach(emp => {
+    const entry = submittedMap[emp.id];
+    if (entry){
+      submittedRows.push({emp, entry});
+    } else {
+      pendingRows.push(emp);
+    }
+  });
+
+  // count against full (unfiltered) set for the summary numbers
+  employees.forEach(emp => { if (submittedMap[emp.id]) submittedCount++; });
+
+  totalCountEl.textContent = total;
+  submittedCntEl.textContent = submittedCount;
+  pendingCntEl.textContent = total - submittedCount;
+
+  if (submittedRows.length === 0){
+    submittedListEl.innerHTML = `<div class="empty-state">No submissions yet for this date.</div>`;
+  } else {
+    submittedRows
+      .sort((a,b) => (b.entry.uploadTime?.toMillis?.() || 0) - (a.entry.uploadTime?.toMillis?.() || 0))
+      .forEach(({emp, entry}) => {
+        const row = document.createElement('div');
+        row.className = 'row-item';
+        row.innerHTML = `
+          <span class="name">${escapeHtml(emp.name)}</span>
+          <span class="row-right">
+            <span class="time">${formatTime(entry.uploadTime)}</span>
+            <button class="view-btn">View</button>
+            <button class="download-btn">Download</button>
+          </span>
+        `;
+        row.querySelector('.view-btn').addEventListener('click', () => openModal(emp.name, entry.imageBase64));
+        row.querySelector('.download-btn').addEventListener('click', () => downloadSingleImage(emp.name, dateEl.value, entry.imageBase64));
+        submittedListEl.appendChild(row);
+      });
+  }
+
+  if (pendingRows.length === 0){
+    pendingListEl.innerHTML = `<div class="empty-state">Everyone has submitted 🎉</div>`;
+  } else {
+    pendingRows
+      .sort((a,b) => a.name.localeCompare(b.name))
+      .forEach(emp => {
+        const row = document.createElement('div');
+        row.className = 'row-item';
+        row.innerHTML = `<span class="name">${escapeHtml(emp.name)}</span>`;
+        pendingListEl.appendChild(row);
+      });
+  }
+
+  renderGroupReport();
+  renderGroupSections();
+}
+
+// ---------- group report table ----------
+function orderByPin(list){
+  // stable sort: moves the pinned group to the front, keeps everyone else's order
+  return [...list].sort((a,b) => {
+    if (a.id === pinnedGroupId) return -1;
+    if (b.id === pinnedGroupId) return 1;
+    return 0;
+  });
+}
+
+function renderGroupReport(){
+  groupReportBody.innerHTML = '';
+  if (groups.length === 0){
+    groupReportBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">No groups added yet.</td></tr>`;
+    return;
+  }
+  const unassigned = employees.filter(e => !e.groupId);
+  const reportRows = [...groups];
+  if (unassigned.length > 0) reportRows.push({ id: '__unassigned__', name: 'Unassigned', __unassigned: true });
+
+  orderByPin(reportRows).forEach(g => {
+    const groupEmployees = g.__unassigned ? unassigned : employees.filter(e => e.groupId === g.id);
+    const total = groupEmployees.length;
+    let submitted = 0;
+    groupEmployees.forEach(emp => { if (submittedMap[emp.id]) submitted++; });
+    const tr = document.createElement('tr');
+    if (g.id === pinnedGroupId) tr.style.background = 'var(--teal-light)';
+    tr.innerHTML = `
+      <td>${g.id === pinnedGroupId ? '📌 ' : ''}${escapeHtml(g.name)}</td>
+      <td>${total}</td>
+      <td class="num-submitted">${submitted}</td>
+      <td class="num-pending">${total - submitted}</td>
+    `;
+    groupReportBody.appendChild(tr);
+  });
+}
+
+// ---------- per-group accordion sections ----------
+let openGroupIds = new Set();
+let pinnedGroupId = null; // resets on every page load by design — not persisted
+
+function renderGroupSections(){
+  groupSectionsWrap.innerHTML = '';
+  let groupsToRender = [...groups];
+  const hasUnassigned = employees.some(e => !e.groupId);
+  if (hasUnassigned) groupsToRender.push({ id: '__unassigned__', name: 'Unassigned' });
+
+  if (groupsToRender.length === 0){
+    groupSectionsWrap.innerHTML = `<div class="empty-state" style="background:#fff;border:1px solid var(--line);border-radius:12px;">No groups added yet. Add one under "Manage Groups" below.</div>`;
+    return;
+  }
+
+  groupsToRender = orderByPin(groupsToRender);
+
+  groupsToRender.forEach(g => {
+    const groupEmployees = employees.filter(e => (g.id === '__unassigned__') ? !e.groupId : e.groupId === g.id);
+    const filtered = groupEmployees.filter(e => !filterText || e.name.toLowerCase().includes(filterText));
+    if (filterText && filtered.length === 0) return;
+
+    let submittedCount = 0;
+    groupEmployees.forEach(emp => { if (submittedMap[emp.id]) submittedCount++; });
+
+    const isPinned = g.id === pinnedGroupId;
+    const details = document.createElement('details');
+    details.className = 'group-section' + (isPinned ? ' pinned' : '');
+    if (openGroupIds.has(g.id)) details.open = true;
+    details.addEventListener('toggle', () => {
+      if (details.open) openGroupIds.add(g.id); else openGroupIds.delete(g.id);
+    });
+
+    const summary = document.createElement('summary');
+    summary.innerHTML = `
+      <span>
+        <button type="button" class="pin-btn ${isPinned ? 'pin-active' : ''}" data-action="pin" title="${isPinned ? 'Unpin this group' : 'Pin this group to the top'}">📌</button>
+        ${escapeHtml(g.name)} <span class="g-badge">${submittedCount}/${groupEmployees.length} submitted</span>
+      </span>
+      <span class="g-actions">
+        <button type="button" class="g-download-btn" data-action="download">⬇ This Date</button>
+        <button type="button" class="g-alltime-btn" data-action="alltime">⬇ All Time</button>
+        <button type="button" class="g-report-btn" data-action="report">⬇ Report (CSV)</button>
+      </span>
+    `;
+    summary.querySelector('[data-action="pin"]').addEventListener('click', (e) => {
+      e.preventDefault();
+      pinnedGroupId = isPinned ? null : g.id;
+      render();
+    });
+    summary.querySelector('[data-action="download"]').addEventListener('click', (e) => {
+      e.preventDefault();
+      downloadGroupForSelectedDate(g.id, g.name);
+    });
+    summary.querySelector('[data-action="alltime"]').addEventListener('click', (e) => {
+      e.preventDefault();
+      downloadGroupAllTime(g.id, g.name, e.target);
+    });
+    summary.querySelector('[data-action="report"]').addEventListener('click', (e) => {
+      e.preventDefault();
+      downloadGroupReportCsv(g.id, g.name);
+    });
+    details.appendChild(summary);
+
+    const body = document.createElement('div');
+    body.className = 'g-body';
+
+    const submittedCol = document.createElement('div');
+    submittedCol.className = 'g-col';
+    const submittedHead = document.createElement('div');
+    submittedHead.className = 'g-col-head';
+    submittedHead.textContent = 'Submitted ✅';
+    const submittedBody = document.createElement('div');
+    submittedBody.className = 'g-col-body';
+    submittedCol.appendChild(submittedHead);
+    submittedCol.appendChild(submittedBody);
+
+    const pendingCol = document.createElement('div');
+    pendingCol.className = 'g-col';
+    const pendingHead = document.createElement('div');
+    pendingHead.className = 'g-col-head';
+    pendingHead.textContent = 'Pending ❌';
+    const pendingBody = document.createElement('div');
+    pendingBody.className = 'g-col-body';
+    pendingCol.appendChild(pendingHead);
+    pendingCol.appendChild(pendingBody);
+
+    const submittedRows = [];
+    const pendingRows = [];
+    filtered.forEach(emp => {
+      const entry = submittedMap[emp.id];
+      if (entry) submittedRows.push({emp, entry}); else pendingRows.push(emp);
+    });
+
+    if (submittedRows.length === 0){
+      submittedBody.innerHTML = `<div class="empty-state">None yet.</div>`;
+    } else {
+      submittedRows
+        .sort((a,b) => (b.entry.uploadTime?.toMillis?.() || 0) - (a.entry.uploadTime?.toMillis?.() || 0))
+        .forEach(({emp, entry}) => {
+          const row = document.createElement('div');
+          row.className = 'row-item';
+          row.innerHTML = `
+            <span class="name">${escapeHtml(emp.name)}</span>
+            <span class="row-right">
+              <span class="time">${formatTime(entry.uploadTime)}</span>
+              <button class="view-btn">View</button>
+              <button class="download-btn">Download</button>
+            </span>
+          `;
+          row.querySelector('.view-btn').addEventListener('click', () => openModal(emp.name, entry.imageBase64));
+          row.querySelector('.download-btn').addEventListener('click', () => downloadSingleImage(emp.name, dateEl.value, entry.imageBase64));
+          submittedBody.appendChild(row);
+        });
+    }
+
+    if (pendingRows.length === 0){
+      pendingBody.innerHTML = `<div class="empty-state">All submitted 🎉</div>`;
+    } else {
+      pendingRows
+        .sort((a,b) => a.name.localeCompare(b.name))
+        .forEach(emp => {
+          const row = document.createElement('div');
+          row.className = 'row-item';
+          row.innerHTML = `<span class="name">${escapeHtml(emp.name)}</span>`;
+          pendingBody.appendChild(row);
+        });
+    }
+
+    body.appendChild(submittedCol);
+    body.appendChild(pendingCol);
+    details.appendChild(body);
+    groupSectionsWrap.appendChild(details);
+  });
+}
+
+function escapeHtml(s){
+  return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ---------- image modal ----------
+function openModal(name, imgData){
+  modalTitle.textContent = name;
+  modalImg.src = imgData || '';
+  modalOverlay.classList.add('open');
+}
+modalClose.addEventListener('click', () => modalOverlay.classList.remove('open'));
+modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) modalOverlay.classList.remove('open'); });
+
+// ---------- downloads ----------
+function sanitizeForFilename(text){
+  return (text || 'unknown').trim().replace(/[^a-z0-9]+/gi, '_').replace(/^_+|_+$/g, '') || 'unknown';
+}
+
+function stripBase64Prefix(dataUrl){
+  const comma = dataUrl.indexOf(',');
+  return comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
+}
+
+function triggerBlobDownload(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function downloadSingleImage(name, date, imageBase64){
+  if (!imageBase64) return;
+  const filename = `${sanitizeForFilename(name)}_${date}.jpg`;
+  const a = document.createElement('a');
+  a.href = imageBase64;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+async function downloadAllForSelectedDate(){
+  const entries = Object.values(submittedMap);
+  if (entries.length === 0){
+    alert('There are no submissions to download for this date.');
+    return;
+  }
+  downloadDayBtn.disabled = true;
+  downloadDayBtn.textContent = 'Preparing...';
+  try {
+    const zip = new JSZip();
+    entries.forEach(entry => {
+      if (!entry.imageBase64) return;
+      const groupFolder = sanitizeForFilename(entry.groupName || 'Unassigned');
+      const filename = `${groupFolder}_${dateEl.value}/${sanitizeForFilename(entry.name)}_${dateEl.value}.jpg`;
+      zip.file(filename, stripBase64Prefix(entry.imageBase64), { base64: true });
+    });
+    const blob = await zip.generateAsync({ type: 'blob' });
+    triggerBlobDownload(blob, `submissions_${dateEl.value}.zip`);
+  } catch (err){
+    console.error(err);
+    alert('Could not prepare the download. Please try again.');
+  } finally {
+    downloadDayBtn.disabled = false;
+    downloadDayBtn.textContent = '⬇ Download All (This Date)';
+  }
+}
+
+async function downloadAllTime(){
+  downloadAllTimeBtn.disabled = true;
+  downloadAllTimeBtn.textContent = 'Preparing (this can take a moment)...';
+  try {
+    const snap = await getDocs(collection(db, 'dailyLogs'));
+    if (snap.empty){
+      alert('No submissions have been recorded yet.');
+      return;
+    }
+    const zip = new JSZip();
+    snap.forEach(d => {
+      const data = d.data();
+      if (!data.imageBase64) return;
+      const groupFolder = sanitizeForFilename(data.groupName || 'Unassigned');
+      const filename = `${groupFolder}_${data.date}/${sanitizeForFilename(data.employeeName)}_${data.date}.jpg`;
+      zip.file(filename, stripBase64Prefix(data.imageBase64), { base64: true });
+    });
+    const blob = await zip.generateAsync({ type: 'blob' });
+    triggerBlobDownload(blob, `all_submissions.zip`);
+  } catch (err){
+    console.error(err);
+    alert('Could not prepare the download. Please try again.');
+  } finally {
+    downloadAllTimeBtn.disabled = false;
+    downloadAllTimeBtn.textContent = '⬇ Download All Submissions (All Time)';
+  }
+}
+
+downloadDayBtn.addEventListener('click', downloadAllForSelectedDate);
+downloadAllTimeBtn.addEventListener('click', downloadAllTime);
+
+// ---------- per-group downloads ----------
+async function downloadGroupForSelectedDate(groupId, groupName){
+  const entries = Object.values(submittedMap).filter(entry =>
+    groupId === '__unassigned__' ? !entry.groupId : entry.groupId === groupId
+  );
+  if (entries.length === 0){
+    alert(`There are no submissions for "${groupName}" on this date.`);
+    return;
+  }
+  try {
+    const zip = new JSZip();
+    entries.forEach(entry => {
+      if (!entry.imageBase64) return;
+      const filename = `${sanitizeForFilename(entry.name)}_${dateEl.value}.jpg`;
+      zip.file(filename, stripBase64Prefix(entry.imageBase64), { base64: true });
+    });
+    const blob = await zip.generateAsync({ type: 'blob' });
+    triggerBlobDownload(blob, `${sanitizeForFilename(groupName)}_${dateEl.value}.zip`);
+  } catch (err){
+    console.error(err);
+    alert('Could not prepare the download. Please try again.');
+  }
+}
+
+async function downloadGroupAllTime(groupId, groupName, triggerBtn){
+  const originalLabel = triggerBtn ? triggerBtn.textContent : null;
+  if (triggerBtn){
+    triggerBtn.disabled = true;
+    triggerBtn.textContent = 'Preparing...';
+  }
+  try {
+    let snap;
+    if (groupId === '__unassigned__'){
+      // no indexed field to query on for "no group", so fetch everything and filter client-side
+      snap = await getDocs(collection(db, 'dailyLogs'));
+    } else {
+      snap = await getDocs(query(collection(db, 'dailyLogs'), where('groupId', '==', groupId)));
+    }
+    const zip = new JSZip();
+    let count = 0;
+    snap.forEach(d => {
+      const data = d.data();
+      if (groupId === '__unassigned__' && data.groupId) return;
+      if (!data.imageBase64) return;
+      const filename = `${sanitizeForFilename(data.employeeName)}_${data.date}.jpg`;
+      zip.file(filename, stripBase64Prefix(data.imageBase64), { base64: true });
+      count++;
+    });
+    if (count === 0){
+      alert(`There are no submissions for "${groupName}" yet.`);
+      return;
+    }
+    const blob = await zip.generateAsync({ type: 'blob' });
+    triggerBlobDownload(blob, `${sanitizeForFilename(groupName)}_all_time.zip`);
+  } catch (err){
+    console.error(err);
+    alert('Could not prepare the download. Please try again.');
+  } finally {
+    if (triggerBtn){
+      triggerBtn.disabled = false;
+      triggerBtn.textContent = originalLabel;
+    }
+  }
+}
+
+function downloadGroupReportCsv(groupId, groupName){
+  const groupEmployees = employees.filter(e =>
+    groupId === '__unassigned__' ? !e.groupId : e.groupId === groupId
+  );
+  if (groupEmployees.length === 0){
+    alert(`There are no employees in "${groupName}".`);
+    return;
+  }
+  const rows = [['Name', 'Status', 'Upload Time']];
+  groupEmployees
+    .sort((a,b) => a.name.localeCompare(b.name))
+    .forEach(emp => {
+      const entry = submittedMap[emp.id];
+      if (entry){
+        rows.push([emp.name, 'Submitted', formatTime(entry.uploadTime)]);
+      } else {
+        rows.push([emp.name, 'Pending', '']);
+      }
+    });
+  const csvContent = rows.map(r => r.map(csvEscape).join(',')).join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  triggerBlobDownload(blob, `report_${sanitizeForFilename(groupName)}_${dateEl.value}.csv`);
+}
+
+function csvEscape(value){
+  const str = String(value ?? '');
+  if (str.includes(',') || str.includes('"') || str.includes('\n')){
+    return '"' + str.replace(/"/g, '""') + '"';
+  }
+  return str;
+}
+
+function downloadNameListCsv(){
+  if (employees.length === 0){
+    alert('There are no employees in the list yet.');
+    return;
+  }
+  const rows = [['Name', 'Group', 'Status', 'Upload Time']];
+  const sorted = [...employees].sort((a,b) => a.name.localeCompare(b.name));
+  sorted.forEach(emp => {
+    const liveGroupName = groups.find(g => g.id === emp.groupId)?.name || emp.groupName || 'Unassigned';
+    const entry = submittedMap[emp.id];
+    if (entry){
+      rows.push([emp.name, liveGroupName, 'Submitted', formatTime(entry.uploadTime)]);
+    } else {
+      rows.push([emp.name, liveGroupName, 'Pending', '']);
+    }
+  });
+  const csvContent = rows.map(r => r.map(csvEscape).join(',')).join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  triggerBlobDownload(blob, `name_list_${dateEl.value}.csv`);
+}
+
+downloadNameListBtn.addEventListener('click', downloadNameListCsv);
+
+// ---------- manage groups ----------
+function renderGroupManageList(){
+  groupManageList.innerHTML = '';
+  if (groups.length === 0){
+    groupManageList.innerHTML = `<div class="empty-state">No groups added yet.</div>`;
+    return;
+  }
+  groups.forEach(g => {
+    const memberCount = employees.filter(e => e.groupId === g.id).length;
+
+    const row = document.createElement('div');
+    row.className = 'group-list-item';
+
+    const nameSpan = document.createElement('span');
+    nameSpan.innerHTML = `${escapeHtml(g.name)} <span style="color:var(--muted);font-weight:400;">(${memberCount} member${memberCount === 1 ? '' : 's'})</span>`;
+
+    const btnWrap = document.createElement('span');
+    btnWrap.style.display = 'flex';
+    btnWrap.style.gap = '12px';
+
+    const renameBtn = document.createElement('button');
+    renameBtn.textContent = 'Rename';
+    renameBtn.className = 'rename-btn';
+    renameBtn.addEventListener('click', async () => {
+      const newName = prompt(`Rename group "${g.name}" to:`, g.name);
+      if (newName === null) return;
+      const trimmed = newName.trim();
+      if (!trimmed || trimmed === g.name) return;
+      renameBtn.disabled = true;
+      try {
+        await updateDoc(doc(db, 'groups', g.id), { name: trimmed });
+        // keep each employee's stored group label in sync
+        const affected = employees.filter(e => e.groupId === g.id);
+        for (const emp of affected){
+          await updateDoc(doc(db, 'employees', emp.id), { groupName: trimmed });
+        }
+      } catch (err){
+        alert('Could not rename group. Please check your connection.');
+        console.error(err);
+      } finally {
+        renameBtn.disabled = false;
+      }
+    });
+
+    const removeBtn = document.createElement('button');
+    removeBtn.textContent = 'Remove';
+    removeBtn.addEventListener('click', async () => {
+      const confirmMsg = memberCount > 0
+        ? `"${g.name}" has ${memberCount} member(s). Removing it will leave them unassigned. Continue?`
+        : `Remove group "${g.name}"?`;
+      if (confirm(confirmMsg)){
+        await deleteDoc(doc(db, 'groups', g.id));
+      }
+    });
+
+    const deleteAllBtn = document.createElement('button');
+    deleteAllBtn.textContent = 'Delete All Members';
+    deleteAllBtn.className = 'delete-all-in-group-btn';
+    deleteAllBtn.addEventListener('click', async () => {
+      const currentMembers = employees.filter(e => e.groupId === g.id);
+      if (currentMembers.length === 0){
+        alert(`"${g.name}" has no members to delete.`);
+        return;
+      }
+      const typed = prompt(
+        `This will permanently delete all ${currentMembers.length} employee(s) in "${g.name}". This does NOT delete their past photo submissions, and the group itself will remain (empty).\n\nType DELETE (in capitals) to confirm.`
+      );
+      if (typed !== 'DELETE'){
+        if (typed !== null){
+          alert('Deletion cancelled — the confirmation text did not match.');
+        }
+        return;
+      }
+      deleteAllBtn.disabled = true;
+      let deleted = 0;
+      try {
+        for (const emp of currentMembers){
+          deleteAllBtn.textContent = `Deleting... (${deleted + 1}/${currentMembers.length})`;
+          await deleteDoc(doc(db, 'employees', emp.id));
+          deleted++;
+        }
+        alert(`Deleted ${deleted} employee(s) from "${g.name}".`);
+      } catch (err){
+        console.error(err);
+        alert(`Something went wrong after deleting ${deleted} of ${currentMembers.length}. Please check your connection and try again for the rest.`);
+      } finally {
+        deleteAllBtn.disabled = false;
+        deleteAllBtn.textContent = 'Delete All Members';
+      }
+    });
+
+    btnWrap.appendChild(renameBtn);
+    btnWrap.appendChild(deleteAllBtn);
+    btnWrap.appendChild(removeBtn);
+    row.appendChild(nameSpan);
+    row.appendChild(btnWrap);
+    groupManageList.appendChild(row);
+  });
+}
+
+addGroupBtn.addEventListener('click', async () => {
+  const name = newGroupName.value.trim();
+  if (!name) return;
+  addGroupBtn.disabled = true;
+  try {
+    await addDoc(collection(db, 'groups'), { name });
+    newGroupName.value = '';
+  } catch (err) {
+    alert('Could not add group. Please check your connection.');
+    console.error(err);
+  } finally {
+    addGroupBtn.disabled = false;
+  }
+});
+newGroupName.addEventListener('keydown', (e) => { if (e.key === 'Enter') addGroupBtn.click(); });
+
+// ---------- manage employees ----------
+let empSearchText = '';
+
+function renderEmployeeManageList(){
+  empManageList.innerHTML = '';
+  renderGroupManageList();
+  empCountLabel.textContent = employees.length;
+  if (employees.length === 0){
+    empManageList.innerHTML = `<div class="empty-state">No employees added yet.</div>`;
+    return;
+  }
+
+  const q = empSearchText.trim().toLowerCase();
+  const visible = q
+    ? employees.filter(emp => {
+        const liveGroupName = groups.find(g => g.id === emp.groupId)?.name || emp.groupName || 'Unassigned';
+        return emp.name.toLowerCase().includes(q) || liveGroupName.toLowerCase().includes(q);
+      })
+    : employees;
+
+  if (visible.length === 0){
+    empManageList.innerHTML = `<div class="empty-state">No employees match "${escapeHtml(empSearchText.trim())}".</div>`;
+    return;
+  }
+
+  visible.forEach(emp => {
+    const row = document.createElement('div');
+    row.className = 'emp-list-item';
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'emp-name';
+    nameSpan.textContent = emp.name;
+
+    const groupSelectEl = document.createElement('select');
+    groupSelectEl.innerHTML = '<option value="">No group</option>' +
+      groups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+    groupSelectEl.value = emp.groupId || '';
+    groupSelectEl.addEventListener('change', async () => {
+      const newGroupId = groupSelectEl.value;
+      const matched = groups.find(g => g.id === newGroupId);
+      const newGroupName = matched ? matched.name : 'Unassigned';
+      try {
+        await updateDoc(doc(db, 'employees', emp.id), { groupId: newGroupId, groupName: newGroupName });
+      } catch (err){
+        alert('Could not update group. Please check your connection.');
+        console.error(err);
+      }
+    });
+
+    const removeBtn = document.createElement('button');
+    removeBtn.textContent = 'Remove';
+    removeBtn.addEventListener('click', async () => {
+      if (confirm(`Remove ${emp.name} from the employee list?`)){
+        await deleteDoc(doc(db, 'employees', emp.id));
+      }
+    });
+
+    row.appendChild(nameSpan);
+    row.appendChild(groupSelectEl);
+    row.appendChild(removeBtn);
+    empManageList.appendChild(row);
+  });
+}
+
+empSearchInput.addEventListener('input', () => {
+  empSearchText = empSearchInput.value;
+  renderEmployeeManageList();
+});
+
+addEmpBtn.addEventListener('click', async () => {
+  const name = newEmpName.value.trim();
+  const groupId = newEmpGroup.value;
+  if (!name) return;
+  if (!groupId){
+    alert('Please select a group for this employee.');
+    return;
+  }
+  addEmpBtn.disabled = true;
+  try {
+    const groupName = newEmpGroup.options[newEmpGroup.selectedIndex].text;
+    await addDoc(collection(db, 'employees'), { name, groupId, groupName });
+    newEmpName.value = '';
+  } catch (err) {
+    alert('Could not add employee. Please check your connection.');
+    console.error(err);
+  } finally {
+    addEmpBtn.disabled = false;
+  }
+});
+newEmpName.addEventListener('keydown', (e) => { if (e.key === 'Enter') addEmpBtn.click(); });
+
+deleteAllEmpBtn.addEventListener('click', async () => {
+  if (employees.length === 0){
+    alert('There are no employees to delete.');
+    return;
+  }
+  const count = employees.length;
+  const typed = prompt(
+    `This will permanently delete all ${count} employee(s) from the list. This does NOT delete their past photo submissions.\n\nType DELETE (in capitals) to confirm.`
+  );
+  if (typed !== 'DELETE'){
+    if (typed !== null){
+      alert('Deletion cancelled — the confirmation text did not match.');
+    }
+    return;
+  }
+
+  deleteAllEmpBtn.disabled = true;
+  const snapshot = [...employees];
+  let deleted = 0;
+  try {
+    for (const emp of snapshot){
+      deleteAllEmpBtn.textContent = `Deleting... (${deleted + 1}/${snapshot.length})`;
+      await deleteDoc(doc(db, 'employees', emp.id));
+      deleted++;
+    }
+    alert(`Deleted ${deleted} employee(s).`);
+  } catch (err){
+    console.error(err);
+    alert(`Something went wrong after deleting ${deleted} of ${snapshot.length}. Please check your connection and try again for the rest.`);
+  } finally {
+    deleteAllEmpBtn.disabled = false;
+    deleteAllEmpBtn.textContent = '🗑 Delete All Employees';
+  }
+});
+
+// ---------- bulk import employees from CSV / plain text ----------
+function splitCsvLine(line){
+  const cells = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++){
+    const ch = line[i];
+    if (ch === '"'){
+      if (inQuotes && line[i+1] === '"'){ cur += '"'; i++; }
+      else inQuotes = !inQuotes;
+    } else if (ch === ',' && !inQuotes){
+      cells.push(cur); cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  cells.push(cur);
+  return cells.map(c => c.trim());
+}
+
+function parseRowsFromText(text){
+  const lines = text.split(/\r\n|\r|\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length === 0) return [];
+
+  let startIdx = 0;
+  let nameIdx = 0;
+  let groupIdx = -1;
+  const firstCells = splitCsvLine(lines[0]).map(c => c.toLowerCase());
+  if (firstCells.includes('name')){
+    nameIdx = firstCells.indexOf('name');
+    groupIdx = firstCells.indexOf('group');
+    startIdx = 1;
+  }
+
+  const rows = [];
+  for (let i = startIdx; i < lines.length; i++){
+    const cells = splitCsvLine(lines[i]);
+    const name = (cells[nameIdx] || '').trim();
+    const group = groupIdx >= 0 ? (cells[groupIdx] || '').trim() : '';
+    if (name) rows.push({ name, group });
+  }
+  return rows;
+}
+
+csvImportBtn.addEventListener('click', async () => {
+  const file = csvFileInput.files[0];
+  if (!file){
+    csvImportMsg.className = 'csv-import-msg error';
+    csvImportMsg.textContent = 'Please choose a CSV or text file first.';
+    return;
+  }
+  csvImportBtn.disabled = true;
+  csvImportMsg.className = 'csv-import-msg';
+  csvImportMsg.textContent = 'Reading file...';
+  try {
+    const text = await file.text();
+    const rows = parseRowsFromText(text);
+    if (rows.length === 0){
+      csvImportMsg.className = 'csv-import-msg error';
+      csvImportMsg.textContent = 'No names were found in that file.';
+      return;
+    }
+
+    const defaultGroupId = csvDefaultGroup.value;
+    const anyMissingGroup = rows.some(r => !r.group);
+    if (anyMissingGroup && !defaultGroupId){
+      csvImportMsg.className = 'csv-import-msg error';
+      csvImportMsg.textContent = 'Some rows have no group column. Please choose a default group above, or add a "group" column to your file.';
+      return;
+    }
+    const defaultGroupName = defaultGroupId
+      ? csvDefaultGroup.options[csvDefaultGroup.selectedIndex].text
+      : '';
+
+    const existingKeys = new Set(employees.map(e => `${e.name.trim().toLowerCase()}::${e.groupId || ''}`));
+    const seenInFile = new Set();
+    const groupNameToInfo = {};
+    groups.forEach(g => { groupNameToInfo[g.name.trim().toLowerCase()] = { id: g.id, name: g.name }; });
+
+    let addedCount = 0;
+    let skippedCount = 0;
+    let createdGroupsCount = 0;
+
+    for (const row of rows){
+      csvImportMsg.textContent = `Importing... (${addedCount + skippedCount + 1}/${rows.length})`;
+
+      let groupId, groupName;
+      if (row.group){
+        const groupKey = row.group.trim().toLowerCase();
+        if (groupNameToInfo[groupKey]){
+          groupId = groupNameToInfo[groupKey].id;
+          groupName = groupNameToInfo[groupKey].name;
+        } else {
+          const newGroupDoc = await addDoc(collection(db, 'groups'), { name: row.group.trim() });
+          groupId = newGroupDoc.id;
+          groupName = row.group.trim();
+          groupNameToInfo[groupKey] = { id: groupId, name: groupName };
+          createdGroupsCount++;
+        }
+      } else {
+        groupId = defaultGroupId;
+        groupName = defaultGroupName;
+      }
+
+      // only treat as a duplicate if the SAME name already exists in the SAME group —
+      // different people can share a name across different groups
+      const key = `${row.name.trim().toLowerCase()}::${groupId || ''}`;
+      if (existingKeys.has(key) || seenInFile.has(key)){
+        skippedCount++;
+        continue;
+      }
+      seenInFile.add(key);
+
+      await addDoc(collection(db, 'employees'), { name: row.name, groupId, groupName });
+      addedCount++;
+    }
+
+    csvImportMsg.className = 'csv-import-msg success';
+    csvImportMsg.textContent = `Added ${addedCount} new employee(s).` +
+      (createdGroupsCount > 0 ? ` Created ${createdGroupsCount} new group(s).` : '') +
+      (skippedCount > 0 ? ` Skipped ${skippedCount} already in the same group, or duplicated in the file.` : '');
+    csvFileInput.value = '';
+  } catch (err){
+    console.error(err);
+    csvImportMsg.className = 'csv-import-msg error';
+    csvImportMsg.textContent = 'Could not import that file. Please check it and try again.';
+  } finally {
+    csvImportBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
